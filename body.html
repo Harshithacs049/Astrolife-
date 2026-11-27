@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASTRO HEALTH | Interactive Human Body Visualization</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/auth.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --font-mono: 'JetBrains Mono', monospace;
+            --accent-cyan: #38bdf8;
+            --accent-blue: #0284c7;
+            --accent-purple: #a855f7;
+            --accent-green: #4ade80;
+            --accent-amber: #facc15;
+            --accent-red: #f87171;
+        }
+
+        body {
+            background-color: #050816;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(56, 189, 248, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 90% 80%, rgba(168, 85, 247, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, #030611 0%, #050816 100%);
+            color: #f4f7ff;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        .body-vis-wrapper {
+            max-width: 1540px;
+            margin: 0 auto;
+            padding: 20px 24px 60px;
+        }
+
+        /* UNIVERSAL TOP NAVIGATION HEADER WITH BACK BUTTON */
+        .universal-nav-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 14px 22px;
+            background: rgba(13, 20, 40, 0.85);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            margin-bottom: 24px;
+            position: sticky;
+            top: 12px;
+            z-index: 100;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #fff;
+            font-weight: 800;
+            letter-spacing: 2px;
+            font-size: 18px;
+        }
+
+        .brand-logo-icon {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, #0284c7, #38bdf8);
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            color: #03101e;
+            font-size: 20px;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+        }
+
+        .module-tag {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            color: var(--accent-cyan);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-actions-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-back-dashboard {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
+            color: #03101e;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 10px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 18px rgba(56, 189, 248, 0.35);
+            transition: all 0.25s ease;
+            border: 1px solid rgba(103, 232, 249, 0.4);
+        }
+
+        .btn-back-dashboard:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(56, 189, 248, 0.55);
+            filter: brightness(1.1);
+        }
+
+        .btn-quick-nav {
+            background: rgba(16, 26, 50, 0.7);
+            border: 1px solid var(--border);
+            color: #f4f7ff;
+            padding: 9px 15px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-quick-nav:hover {
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+            background: rgba(56, 189, 248, 0.1);
+        }
+
+        /* PAGE HERO BANNER */
+        .page-banner {
+            background: linear-gradient(135deg, rgba(16, 26, 50, 0.8), rgba(9, 15, 32, 0.95));
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 28px 32px;
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-banner::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--accent-cyan), var(--accent-purple));
+        }
+
+        .page-banner h1 {
+            font-size: 28px;
+            font-weight: 800;
+            margin: 8px 0;
+            letter-spacing: -0.5px;
+        }
+
+        .page-banner h1 span {
+            background: linear-gradient(135deg, #38bdf8, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .page-banner p {
+            color: var(--muted);
+            font-size: 14px;
+            max-width: 860px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* HAZARD FILTER BUTTONS */
+        .hazard-filter-strip {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 24px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .filter-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            white-space: nowrap;
+            margin-right: 4px;
+        }
+
+        .hazard-pill {
+            background: rgba(13, 20, 40, 0.7);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .hazard-pill:hover,
+        .hazard-pill.active {
+            border-color: var(--accent-cyan);
+            color: #fff;
+            background: rgba(56, 189, 248, 0.15);
+            box-shadow: 0 0 16px rgba(56, 189, 248, 0.25);
+        }
+
+        .hazard-pill.active {
+            background: var(--accent-blue);
+            border-color: var(--accent-cyan);
+        }
+
+        /* MAIN 2-COLUMN LAYOUT: BODY VISUALIZER & DIAGNOSTIC PANEL */
+        .body-layout-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        /* VISUALIZER CANVAS CARD */
+        .vis-canvas-card {
+            background: linear-gradient(150deg, rgba(13, 20, 40, 0.85), rgba(8, 13, 30, 0.95));
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .vis-canvas-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: 
+                linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+            background-size: 32px 32px;
+            pointer-events: none;
+        }
+
+        .vis-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            z-index: 2;
+        }
+
+        .vis-header-title {
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--accent-cyan);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .vis-scanner-status {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--accent-green);
+            background: rgba(74, 222, 128, 0.1);
+            border: 1px solid rgba(74, 222, 128, 0.3);
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+
+        /* SVG BODY CONTAINER */
+        .body-svg-container {
+            width: 100%;
+            max-width: 480px;
+            height: 600px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2;
+        }
+
+        .body-svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 0 20px rgba(56, 189, 248, 0.2));
+        }
+
+        /* INTERACTIVE BODY NODES */
+        .bio-node {
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .node-ring {
+            animation: nodePulse 2.5s infinite ease-in-out;
+            transform-origin: center;
+        }
+
+        .bio-node:hover .node-dot,
+        .bio-node.selected .node-dot {
+            fill: #67e8f9;
+            filter: drop-shadow(0 0 12px #67e8f9);
+        }
+
+        .bio-node:hover .node-ring,
+        .bio-node.selected .node-ring {
+            stroke: #38bdf8;
+            stroke-width: 2.5px;
+            animation-duration: 1.2s;
+        }
+
+        .bio-node-label {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 700;
+            fill: #9ba9c5;
+            transition: fill 0.2s ease;
+        }
+
+        .bio-node:hover .bio-node-label,
+        .bio-node.selected .bio-node-label {
+            fill: #ffffff;
+            font-weight: 800;
+        }
+
+        @keyframes nodePulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 0.8;
+            }
+            50% {
+                transform: scale(1.4);
+                opacity: 0.2;
+            }
+        }
+
+        /* SYSTEM SELECTION QUICK CHIPS */
+        .system-chips-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 20px;
+            justify-content: center;
+            width: 100%;
+            z-index: 2;
+        }
+
+        .chip-btn {
+            background: rgba(16, 26, 50, 0.8);
+            border: 1px solid var(--border);
+            color: #cbd5e1;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .chip-btn:hover,
+        .chip-btn.active {
+            border-color: var(--accent-cyan);
+            background: rgba(56, 189, 248, 0.15);
+            color: #fff;
+        }
+
+        /* RIGHT COLUMN: DIAGNOSTIC & PHYSIOLOGY INSPECTION PANEL */
+        .diagnostic-panel-card {
+            background: linear-gradient(150deg, rgba(13, 20, 40, 0.9), rgba(8, 13, 30, 0.98));
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            position: sticky;
+            top: 96px;
+        }
+
+        .diag-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 18px;
+            margin-bottom: 20px;
+        }
+
+        .diag-icon-title {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .diag-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            display: grid;
+            place-items: center;
+            font-size: 24px;
+            color: var(--accent-cyan);
+        }
+
+        .diag-title-text h2 {
+            font-size: 20px;
+            font-weight: 800;
+            margin: 0 0 4px 0;
+            color: #fff;
+        }
+
+        .diag-title-text span {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--accent-cyan);
+            letter-spacing: 1px;
+        }
+
+        .diag-risk-badge {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            text-transform: uppercase;
+        }
+
+        .risk-badge-high {
+            background: rgba(248, 113, 113, 0.15);
+            color: var(--accent-red);
+            border: 1px solid rgba(248, 113, 113, 0.4);
+        }
+
+        .risk-badge-mod {
+            background: rgba(250, 204, 21, 0.15);
+            color: var(--accent-amber);
+            border: 1px solid rgba(250, 204, 21, 0.4);
+        }
+
+        .diag-section-block {
+            margin-bottom: 18px;
+        }
+
+        .diag-section-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--muted);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .diag-section-content {
+            font-size: 13.5px;
+            color: #e2e8f0;
+            line-height: 1.65;
+            background: rgba(8, 13, 30, 0.6);
+            border: 1px solid rgba(120, 180, 255, 0.1);
+            padding: 14px 16px;
+            border-radius: 12px;
+        }
+
+        /* HAZARD CHIPS INSIDE DIAGNOSTICS */
+        .diag-hazard-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .diag-hazard-chip {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 6px;
+            background: rgba(168, 85, 247, 0.1);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            color: #d8b4fe;
+        }
+
+        /* TELEMETRY METRIC PILLS */
+        .indicator-metric-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 6px;
+        }
+
+        .indicator-item {
+            background: rgba(8, 13, 30, 0.8);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 12px;
+        }
+
+        .indicator-name {
+            font-size: 10px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .indicator-val {
+            font-family: var(--font-mono);
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--accent-cyan);
+        }
+
+        /* PROTOCOL ACTION BUTTON */
+        .diag-action-button {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
+            color: #03101e;
+            border: none;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.25s ease;
+            margin-top: 14px;
+            text-decoration: none;
+        }
+
+        .diag-action-button:hover {
+            filter: brightness(1.1);
+            box-shadow: 0 6px 20px rgba(56, 189, 248, 0.4);
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 1080px) {
+            .body-layout-grid {
+                grid-template-columns: 1fr;
+            }
+            .diagnostic-panel-card {
+                position: relative;
+                top: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="body-vis-wrapper">
+
+    <!-- UNIVERSAL TOP NAVIGATION WITH PROMINENT BACK BUTTON -->
+    <header class="universal-nav-header">
+        <div class="brand-group">
+            <a href="dashboard.html" class="brand-logo" aria-label="ASTRO HEALTH Dashboard">
+                <span class="brand-logo-icon">✦</span>
+                ASTRO HEALTH
+            </a>
+            <span class="module-tag">
+                <span>🧬</span> HUMAN BODY VISUALIZATION
+            </span>
+        </div>
+
+        <div class="nav-actions-group">
+            <a href="dashboard.html" class="btn-back-dashboard">
+                <span>← Back to Dashboard</span>
+            </a>
+            <a href="cardio.html" class="btn-quick-nav">Cardiovascular</a>
+            <a href="radiation.html" class="btn-quick-nav">Radiation</a>
+            <a href="bone-muscle.html" class="btn-quick-nav">Bones & Muscle</a>
+            <a href="self-exam.html" class="btn-quick-nav">Self-Exam</a>
+            <a href="ai-assistant.html" class="btn-quick-nav">Ask AI</a>
+        </div>
+    </header>
+
+    <!-- PAGE HERO BANNER -->
+    <section class="page-banner">
+        <span class="auth-badge"><span class="auth-badge-dot"></span> NASA HUMAN RESEARCH PROGRAM (HRP) INTEGRATION</span>
+        <h1>Interactive Human Body <span>Anatomical Spaceflight Scanner</span></h1>
+        <p>
+            Select anatomical regions below to inspect microgravity physiological adaptations, organ-level spaceflight hazards, 
+            clinical risk patterns, key diagnostic telemetry biomarkers, and approved NASA clinical examination protocols.
+        </p>
+    </section>
+
+    <!-- HAZARD FILTER STRIP -->
+    <div class="hazard-filter-strip">
+        <span class="filter-label">Filter Systems by Hazard:</span>
+        <button type="button" class="hazard-pill active" data-filter="all">All Systems (8)</button>
+        <button type="button" class="hazard-pill" data-filter="radiation">☼ Space Radiation</button>
+        <button type="button" class="hazard-pill" data-filter="gravity">◉ Altered Gravity (0-G / Lunar)</button>
+        <button type="button" class="hazard-pill" data-filter="isolation">☾ Isolation & Confinement</button>
+        <button type="button" class="hazard-pill" data-filter="hostile">⌂ Hostile Closed Habitat</button>
+        <button type="button" class="hazard-pill" data-filter="distance">⌁ Distance from Earth</button>
+    </div>
+
+    <!-- MAIN INTERACTIVE GRID -->
+    <div class="body-layout-grid">
+
+        <!-- LEFT COLUMN: HOLOGRAPHIC BODY VISUALIZER -->
+        <div class="vis-canvas-card">
+            <div class="vis-header">
+                <div class="vis-header-title">
+                    <span>⚡</span> Full-Body Holographic Telemetry
+                </div>
+                <div class="vis-scanner-status">
+                    ● SENSORS ONLINE (360° MAPPING)
+                </div>
+            </div>
+
+            <!-- SVG ANATOMICAL SILHOUETTE WITH INTERACTIVE BIO-NODES -->
+            <div class="body-svg-container">
+                <svg class="body-svg" viewBox="0 0 400 650" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <radialGradient id="hologramGlow" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.3" />
+                            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+                        </radialGradient>
+                        <filter id="cyanGlow" x="-20%" y="-20%" width="140%" height="140%">
+                            <feGaussianBlur stdDeviation="3" result="blur" />
+                            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                        </filter>
+                    </defs>
+
+                    <!-- Background Silhouette Aura -->
+                    <ellipse cx="200" cy="325" rx="140" ry="290" fill="url(#hologramGlow)" />
+
+                    <!-- Anatomical Figure Silhouette (Cyberpunk Aerospace Style) -->
+                    <!-- Head -->
+                    <circle cx="200" cy="80" r="38" fill="none" stroke="#203a66" stroke-width="2" stroke-dasharray="3,3" />
+                    <!-- Neck -->
+                    <path d="M 190 118 L 190 140 M 210 118 L 210 140" stroke="#1d355d" stroke-width="2" />
+                    <!-- Torso & Shoulders -->
+                    <path d="M 140 145 Q 200 135 260 145 L 250 310 Q 200 325 150 310 Z" fill="rgba(16, 30, 60, 0.4)" stroke="#224275" stroke-width="2" />
+                    <!-- Spine Centerline -->
+                    <line x1="200" y1="125" x2="200" y2="330" stroke="rgba(56, 189, 248, 0.25)" stroke-width="1.5" stroke-dasharray="4,4" />
+                    <!-- Left Arm -->
+                    <path d="M 140 145 L 110 240 L 95 340" fill="none" stroke="#1d355d" stroke-width="4" stroke-linecap="round" />
+                    <!-- Right Arm -->
+                    <path d="M 260 145 L 290 240 L 305 340" fill="none" stroke="#1d355d" stroke-width="4" stroke-linecap="round" />
+                    <!-- Pelvis -->
+                    <path d="M 150 310 Q 200 328 250 310 L 235 370 Q 200 380 165 370 Z" fill="rgba(16, 30, 60, 0.3)" stroke="#224275" stroke-width="2" />
+                    <!-- Left Leg -->
+                    <path d="M 175 370 L 165 480 L 155 600" fill="none" stroke="#1d355d" stroke-width="5" stroke-linecap="round" />
+                    <!-- Right Leg -->
+                    <path d="M 225 370 L 235 480 L 245 600" fill="none" stroke="#1d355d" stroke-width="5" stroke-linecap="round" />
+
+                    <!-- Target Scan Reticle Grid Lines -->
+                    <circle cx="200" cy="205" r="50" fill="none" stroke="rgba(56, 189, 248, 0.15)" stroke-width="1" />
+                    <line x1="60" y1="205" x2="340" y2="205" stroke="rgba(56, 189, 248, 0.1)" stroke-width="1" stroke-dasharray="2,2" />
+
+                    <!-- ================= BIO-NODES ================= -->
+
+                    <!-- 1. BRAIN & NERVOUS SYSTEM -->
+                    <g class="bio-node selected" id="node-brain" data-id="brain" transform="translate(200, 75)">
+                        <circle class="node-ring" r="16" fill="none" stroke="#a855f7" stroke-width="1.5" opacity="0.6" />
+                        <circle class="node-dot" r="6" fill="#a855f7" filter="url(#cyanGlow)" />
+                        <!-- Line to label -->
+                        <line x1="0" y1="0" x2="65" y2="-20" stroke="#a855f7" stroke-width="1" stroke-dasharray="2,2" />
+                        <text x="70" y="-16" class="bio-node-label">01 BRAIN & CNS</text>
+                    </g>
+
+                    <!-- 2. EYES & SANS -->
+                    <g class="bio-node" id="node-eyes" data-id="eyes" transform="translate(200, 95)">
+                        <circle class="node-ring" r="14" fill="none" stroke="#38bdf8" stroke-width="1.5" opacity="0.6" />
+                        <circle class="node-dot" r="5" fill="#38bdf8" filter="url(#cyanGlow)" />
+                        <!-- Line to label -->
+                        <line x1="0" y1="0" x2="-65" y2="-15" stroke="#38bdf8" stroke-width="1" stroke-dasharray="2,2" />
+                        <text x="-165" y="-12" class="bio-node-label">02 EYES (SANS)</text>
+                    </g>
+
+                    <!-- 3. HEART & CARDIOVASCULAR -->
+                    <g class="bio-node" id="node-heart" data-id="heart" transform="translate(205, 195)">
+                        <circle class="node-ring" r="20" fill="none" stroke="#f87171" stroke-width="1.5" opacity="0.6" />
+                        <circle class="node-dot" r="7" fill="#f87171" filter="url(#cyanGlow)" />
+                        <line x1="0" y1="0" x2="75" y2="-15" stroke="#f87171" stroke-width="1" stroke-dasharray="2,2" />
+                        <text x="80" y="-12" class="bio-node-label">03 HEART & VESSELS</text>
+                    </g>
+
+                    <!-- 4. LUNGS & RESPIRATORY -->
+                    <g class="bio-node" id="node-lungs" data-id="lungs" transform="translate(180, 215)">
+                        <circle class="node-ring" r="16" fill="none" stroke="#38bdf8" stroke-width="1.5" opacity="0.6" />
+                        <circle class="node-dot" r="5" fill="#38bdf8" />
+                        <line x1="0" y1="0" x2="-70" y2="0" stroke="#38bdf8" stroke-width="1" stroke-dasharray="2,2" />
+                        <text x="-155" y="3" class="bio-node-label">04 LUNGS / ECLSS</text>
+                    </g>
+
+                    <!-- 5. DIGESTIVE & MICROBIOME -->
+                    <g class="bio-node" id="node-digestive" data-id="digestive" transform="translate(200, 275)">
+                        <circle class="node-ring" r="18" fill="none" stroke="#facc15" stroke-width="1.5" opacity="0.6" />
+                        <circle class="node-dot" r="6" fill="#facc15" />
+                        <line x1="0" y1="0" x2="70" y2="10" stroke="#facc15" stroke-width="1" stroke-dasharray="2,2" />
+                        <text x="75" y="14" class="bio-node-label">05 GUT & METABOLISM</text>
+                    </g>
+
+                    <!-- 6. BONES & SPINE -->
+                    <g class="bio-node" id="node-bones" data-id="bones" transform="translate(200, 345)">
+                        <circle class="node-ring" r="18" fill="none" stroke="#4ade80" stroke-width="1.5" opacity="0.6" />
+                        <circle class="node-dot" r="6" fill="#4ade80" />
+                        <line x1="0" y1="0" x2="-75" y2="15" stroke="#4ade80" stroke-width="1" stroke-dasharray="2,2" />
+                        <text x="-165" y="19" class="bio-node-label">06 SKELETON & SPINE</text>
+                    </g>
+
+                    <!-- 7. MUSCLES & EXTENSORS -->
+                    <g class="bio-node" id="node-muscles" data-id="muscles" transform="translate(235, 460)">
+                        <circle class="node-ring" r="18" fill="none" stroke="#38bdf8" stroke-width="1.5" opacity="0.6" />
+                        <circle class="node-dot" r="6" fill="#38bdf8" />
+                        <line x1="0" y1="0" x2="65" y2="0" stroke="#38bdf8" stroke-width="1" stroke-dasharray="2,2" />
+                        <text x="70" y="3" class="bio-node-label">07 MUSCLE ATROPHY</text>
+                    </g>
+
+                    <!-- 8. IMMUNE & SKIN -->
+                    <g class="bio-node" id="node-immune" data-id="immune" transform="translate(155, 490)">
+                        <circle class="node-ring" r="16" fill="none" stroke="#a855f7" stroke-width="1.5" opacity="0.6" />
+                        <circle class="node-dot" r="5" fill="#a855f7" />
+                        <line x1="0" y1="0" x2="-65" y2="0" stroke="#a855f7" stroke-width="1" stroke-dasharray="2,2" />
+                        <text x="-160" y="3" class="bio-node-label">08 IMMUNE & DERMAL</text>
+                    </g>
+
+                </svg>
+            </div>
+
+            <!-- QUICK SELECTION CHIP BUTTONS -->
+            <div class="system-chips-row">
+                <button type="button" class="chip-btn active" data-id="brain">🧠 Brain</button>
+                <button type="button" class="chip-btn" data-id="eyes">👁️ Eyes (SANS)</button>
+                <button type="button" class="chip-btn" data-id="heart">❤️ Heart</button>
+                <button type="button" class="chip-btn" data-id="lungs">🫁 Lungs</button>
+                <button type="button" class="chip-btn" data-id="digestive">🥗 Gut</button>
+                <button type="button" class="chip-btn" data-id="bones">🦴 Bones</button>
+                <button type="button" class="chip-btn" data-id="muscles">💪 Muscle</button>
+                <button type="button" class="chip-btn" data-id="immune">🛡️ Immune</button>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: DYNAMIC DIAGNOSTIC INSPECTION PANEL -->
+        <div class="diagnostic-panel-card" id="diagnosticPanel">
+            
+            <!-- HEADER -->
+            <div class="diag-header">
+                <div class="diag-icon-title">
+                    <div class="diag-avatar" id="diagAvatar">🧠</div>
+                    <div class="diag-title-text">
+                        <h2 id="diagTitle">Brain & Central Nervous System</h2>
+                        <span id="diagCode">SYSTEM CODE: CNS-01 // COGNITIVE DYNAMICS</span>
+                    </div>
+                </div>
+                <div class="diag-risk-badge risk-badge-mod" id="diagRiskBadge">
+                    MODERATE RISK
+                </div>
+            </div>
+
+            <!-- PHYSIOLOGICAL FUNCTION -->
+            <div class="diag-section-block">
+                <div class="diag-section-label">
+                    <span>⚡</span> 1G Baseline vs Spaceflight Physiology
+                </div>
+                <div class="diag-section-content" id="diagFunction">
+                    Regulates sensory processing, neuro-vestibular coordination, cognitive performance, and sleep-wake circadian rhythm. In microgravity, upward fluid redistribution increases intracranial pressure while lack of gravity cues creates sensory mismatch between the otolith organs and visual cues.
+                </div>
+            </div>
+
+            <!-- ASSOCIATED NASA HAZARDS -->
+            <div class="diag-section-block">
+                <div class="diag-section-label">
+                    <span>🛡️</span> NASA Spaceflight Hazards Involved
+                </div>
+                <div class="diag-hazard-tags" id="diagHazards">
+                    <span class="diag-hazard-chip">☾ Isolation & Confinement</span>
+                    <span class="diag-hazard-chip">◉ Altered Gravity (0G)</span>
+                    <span class="diag-hazard-chip">☼ Cosmic Radiation</span>
+                </div>
+            </div>
+
+            <!-- CLINICAL RISKS -->
+            <div class="diag-section-block">
+                <div class="diag-section-label">
+                    <span>⚠️</span> Associated Clinical Health Risks
+                </div>
+                <div class="diag-section-content" id="diagRisks">
+                    • Space Motion Sickness (SMS) during the first 48–72 hours.<br>
+                    • Circadian disruption due to 90-minute orbital sunrises on ISS or non-24h Mars day (Sol 24h 39m).<br>
+                    • Chronic psychological stress, cognitive fatigue, and neuro-inflammation from cosmic galactic rays.
+                </div>
+            </div>
+
+            <!-- KEY TELEMETRY INDICATORS -->
+            <div class="diag-section-block">
+                <div class="diag-section-label">
+                    <span>📊</span> Relevant Health Indicators & Telemetry
+                </div>
+                <div class="indicator-metric-grid" id="diagIndicators">
+                    <div class="indicator-item">
+                        <span class="indicator-name">Sleep Quality</span>
+                        <span class="indicator-val">88% (Nominal)</span>
+                    </div>
+                    <div class="indicator-item">
+                        <span class="indicator-name">Cognitive Latency</span>
+                        <span class="indicator-val">240 ms</span>
+                    </div>
+                    <div class="indicator-item">
+                        <span class="indicator-name">Stress / Cortisol</span>
+                        <span class="indicator-val">Low / Normal</span>
+                    </div>
+                    <div class="indicator-item">
+                        <span class="indicator-name">Intracranial Est.</span>
+                        <span class="indicator-val">14 mmHg</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RECOMMENDED EXAMINATIONS & PROTOCOLS -->
+            <div class="diag-section-block">
+                <div class="diag-section-label">
+                    <span>🩺</span> NASA Recommended Examinations & Countermeasures
+                </div>
+                <div class="diag-section-content" id="diagProtocols">
+                    Daily cognition check-ins (WinSCAT / Cognition Battery), 450nm blue light exposure pacing in morning, sleep hygiene protocol (7.5+ hrs), and vestibular adaptation head movements.
+                </div>
+            </div>
+
+            <!-- DIRECT PROTOCOL ACTION BUTTON -->
+            <a href="mental-wellness.html" class="diag-action-button" id="diagActionBtn">
+                <span>Open Mental & Sleep Telemetry Module →</span>
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- DATA REPOSITORY & INTERACTIVE SCRIPT -->
+<script>
+const ANATOMY_DATABASE = {
+    brain: {
+        avatar: "🧠",
+        title: "Brain & Central Nervous System",
+        code: "SYSTEM CODE: CNS-01 // COGNITIVE DYNAMICS",
+        risk: "MODERATE RISK",
+        riskClass: "risk-badge-mod",
+        hazards: ["☾ Isolation & Confinement", "◉ Altered Gravity (0G)", "☼ Cosmic Radiation"],
+        function: "Regulates sensory processing, neuro-vestibular coordination, cognitive performance, and sleep-wake circadian rhythm. In microgravity, upward fluid redistribution increases intracranial pressure while lack of gravity cues creates sensory mismatch between otolith organs and visual cues.",
+        risks: "• Space Motion Sickness (SMS) during the first 48–72 hours of mission.<br>• Circadian disruption due to 90-minute orbital sunrises or Martian sol variations.<br>• Chronic psychological stress, executive function decline, and galactic ray neuro-inflammation.",
+        indicators: [
+            { name: "Sleep Efficiency", val: "88% (Nominal)" },
+            { name: "Reaction Time", val: "240 ms" },
+            { name: "Psych Stress Score", val: "Low (Level 2)" },
+            { name: "Est. Intracranial P", val: "14 mmHg" }
+        ],
+        protocols: "Daily cognition check-ins (Cognition Battery), dynamic circadian light scheduling (blue-enriched 480nm morning LED), audio-relaxation protocols, and vestibular adaptation head drills.",
+        actionUrl: "mental-wellness.html",
+        actionText: "Open Mental & Sleep Telemetry Module →"
+    },
+    eyes: {
+        avatar: "👁️",
+        title: "Eyes & Visual Apparatus (SANS)",
+        code: "SYSTEM CODE: OPT-02 // NEURO-OCULAR SYNDROME",
+        risk: "HIGH PRIORITY",
+        riskClass: "risk-badge-high",
+        hazards: ["◉ Altered Gravity Fields", "⌂ Hostile Closed Habitat (Elevated CO2)"],
+        function: "Responsible for visual acuity, stereoscopic depth perception, and optic disc vascularization. Microgravity induces cephalad venous engorgement, leading to optic disc edema, posterior globe flattening, and hyperopic refractive shift.",
+        risks: "• Spaceflight-Associated Neuro-ocular Syndrome (SANS).<br>• Progressive optic nerve sheath enlargement and choroidal folds.<br>• Permanent visual acuity degradation if intracranial fluid shifts remain unchecked.",
+        indicators: [
+            { name: "Optic Sheath Diam", val: "5.8 mm (Watch)" },
+            { name: "Intraocular Press", val: "16 mmHg" },
+            { name: "Visual Acuity", val: "20/20 L • 20/25 R" },
+            { name: "Choroidal Folds", val: "None Detected" }
+        ],
+        protocols: "Bi-weekly Fundoscopy/OCT imaging, daily visual acuity Snellen checks, Lower Body Negative Pressure (LBNP) fluid shifting sessions, and spaceflight adjustable focus glasses.",
+        actionUrl: "self-exam.html",
+        actionText: "Launch SANS Ophthalmic Self-Exam →"
+    },
+    heart: {
+        avatar: "❤️",
+        title: "Heart & Cardiovascular System",
+        code: "SYSTEM CODE: CVS-03 // HEMODYNAMICS & FLUID SHIFTS",
+        risk: "HIGH PRIORITY",
+        riskClass: "risk-badge-high",
+        hazards: ["◉ Altered Gravity Fields", "☼ Space Radiation Exposure"],
+        function: "Maintains perfusion of vital tissues, oxygenation, and blood pressure regulation. Without gravitational gradient, 1.5–2.0 liters of fluid shift from legs to thorax and head, causing acute central hypervolemia followed by baroreceptor-mediated plasma volume reduction.",
+        risks: "• Cardiac deconditioning, left ventricular mass reduction (8–10% loss over 6 months).<br>• Severe orthostatic intolerance and pre-syncope upon planetary re-entry.<br>• Cardiac arrhythmias, endothelial radiation damage, and elevated resting heart rate.",
+        indicators: [
+            { name: "Resting Heart Rate", val: "64 BPM" },
+            { name: "Blood Pressure", val: "118 / 76 mmHg" },
+            { name: "HRV (rMSSD)", val: "48 ms (Good)" },
+            { name: "Estimated SV", val: "72 mL/beat" }
+        ],
+        protocols: "Continuous wearable ECG/HRV monitoring, daily Cycle Ergometer (CEVIS) aerobic interval training, pre-landing fluid loading with isotonic salt tablets, and LBNP countermeasure chambers.",
+        actionUrl: "cardio.html",
+        actionText: "Open Cardiovascular Telemetry Center →"
+    },
+    lungs: {
+        avatar: "🫁",
+        title: "Lungs & Respiratory System",
+        code: "SYSTEM CODE: PUL-04 // CABIN ECLSS & GAS EXCHANGE",
+        risk: "MODERATE RISK",
+        riskClass: "risk-badge-mod",
+        hazards: ["⌂ Hostile Closed Habitat", "⌁ Distance from Earth"],
+        function: "Gas exchange (O2 uptake and CO2 elimination), acid-base equilibrium, and pulmonary particulate filtration. In zero-g, ventilation-perfusion matching is altered, and expired CO2 can form stagnant pockets around sleeping crew members.",
+        risks: "• Hypercapnia (CO2 toxicity) manifesting as throbbing headaches and lethargy.<br>• Lunar/Martian abrasive regolith dust inhalation during EVA egress.<br>• Microbial aerosolization in closed environmental life support loops (ECLSS).",
+        indicators: [
+            { name: "Blood SpO2", val: "98.6% (Optimal)" },
+            { name: "Respiratory Rate", val: "14 breaths/min" },
+            { name: "Cabin ppCO2", val: "2.8 mmHg (Safe)" },
+            { name: "FEV1 / FVC Ratio", val: "84%" }
+        ],
+        protocols: "Continuous pulse oximetry, environmental ECLSS cabin scrubbers, HEPA particulate filtering checks, and spirometry evaluation before and after spacewalks (EVAs).",
+        actionUrl: "hostile-environment.html",
+        actionText: "Inspect Environmental Life Support (ECLSS) →"
+    },
+    digestive: {
+        avatar: "🥗",
+        title: "Digestive System & Microbiome",
+        code: "SYSTEM CODE: GIT-05 // NUTRITIONAL ASSIMILATION",
+        risk: "MODERATE RISK",
+        riskClass: "risk-badge-mod",
+        hazards: ["⌂ Hostile Closed Habitat", "☼ Space Radiation Exposure", "☾ Confinement"],
+        function: "Nutrient breakdown, calorie absorption, gut microbiome equilibrium, and immune mucosal defense. Microgravity slows gastrointestinal motility, alters gut microbiota species diversity, and increases gut epithelial permeability.",
+        risks: "• Altered drug and nutrient absorption pharmacokinetics.<br>• Gut dysbiosis favoring opportunistic pathogens over beneficial bifidobacteria.<br>• Dehydration, reduced thirst sensation, and space anorexia.",
+        indicators: [
+            { name: "Daily Calorie Intake", val: "2,650 kcal (94%)" },
+            { name: "Hydration Status", val: "2.7 L / day (Nominal)" },
+            { name: "Blood Glucose", val: "92 mg/dL" },
+            { name: "Gut Motility Index", val: "Normal" }
+        ],
+        protocols: "Daily dietary logging, prebiotic and probiotic shelf-stable supplementation, scheduled hydration alarms (minimum 2.5 L/day), and electrolyte balance checks.",
+        actionUrl: "nutrition.html",
+        actionText: "Open Nutritional & Metabolic Tracker →"
+    },
+    bones: {
+        avatar: "🦴",
+        title: "Bones & Skeletal System",
+        code: "SYSTEM CODE: OST-06 // BONE MINERAL RESORPTION",
+        risk: "HIGH PRIORITY",
+        riskClass: "risk-badge-high",
+        hazards: ["◉ Altered Gravity Fields (0-G)", "⌁ Distance from Earth"],
+        function: "Structural framework, internal organ protection, and calcium homeostasis. In zero gravity, lack of axial skeletal loading uncouples osteoblasts and osteoclasts, leading to 1.0% to 1.5% bone mineral density loss per month, primarily in weight-bearing bones.",
+        risks: "• Severe osteoporosis in lumbar vertebrae, femoral neck, and pelvis.<br>• Hypercalciuria resulting in high risk of nephrolithiasis (kidney stones).<br>• Height extension (up to 5–7 cm) causing spaceflight spinal back pain due to disc imbibition.",
+        indicators: [
+            { name: "Femoral T-Score", val: "-0.4 (Baseline +0.1)" },
+            { name: "Spine T-Score", val: "-0.3" },
+            { name: "Calcium Excretion", val: "Mildly Elevated" },
+            { name: "Spinal Elongation", val: "+3.2 cm" }
+        ],
+        protocols: "Daily Advanced Resistive Exercise Device (ARED) heavy axial loading (deadlifts, squats), bisphosphonate therapy protocols, Vitamin D3 & K2 supplementation, and spinal stretching routines.",
+        actionUrl: "bone-muscle.html",
+        actionText: "Open Bone & Muscle Telemetry Module →"
+    },
+    muscles: {
+        avatar: "💪",
+        title: "Muscles & Locomotor Apparatus",
+        code: "SYSTEM CODE: MUS-07 // POSTURAL MUSCLE ATROPHY",
+        risk: "HIGH PRIORITY",
+        riskClass: "risk-badge-high",
+        hazards: ["◉ Altered Gravity Fields (0-G)", "⌁ Distance from Earth"],
+        function: "Posture preservation, voluntary locomotion, and metabolic glycogen storage. In the absence of gravitational resistance, postural antigravity extensor muscles (soleus, gastrocnemius, quadriceps) atrophy rapidly, with muscle volume declining up to 20% within 180 days without exercise.",
+        risks: "• Slow-to-fast muscle fiber type transition (loss of endurance capacity).<br>• Muscle weakness and premature exhaustion during planetary EVA surface excursions.<br>• Increased susceptibility to muscle tears and strain injuries upon return to gravity.",
+        indicators: [
+            { name: "Calf Volume Retained", val: "93% of baseline" },
+            { name: "ARED Squat Tonnage", val: "3,850 kg / session" },
+            { name: "T2 Treadmill Dist", val: "4.8 km / day" },
+            { name: "Muscle Soreness", val: "Low (Grade 1)" }
+        ],
+        protocols: "Mandatory 2.5 hours/day physical conditioning combining ARED resistive loading with T2 Treadmill impact running (using elastic bungees delivering 70% bodyweight), and high-protein intake (1.5g/kg).",
+        actionUrl: "bone-muscle.html",
+        actionText: "View Musculoskeletal Exercise Log →"
+    },
+    immune: {
+        avatar: "🛡️",
+        title: "Immune System, Lymphatics & Skin",
+        code: "SYSTEM CODE: IMM-08 // IMMUNODYSREGULATION & DERMA",
+        risk: "MODERATE RISK",
+        riskClass: "risk-badge-mod",
+        hazards: ["☼ Space Radiation", "☾ Isolation & Confinement", "⌂ Closed Habitat"],
+        function: "Host defense against pathogens, cellular repair, wound healing, and epithelial barrier preservation. Spaceflight stressors suppress T-cell function and natural killer (NK) cell activity while triggering latent viral shedding.",
+        risks: "• Reactivation of latent herpesviruses (Epstein-Barr, Varicella-Zoster, CMV).<br>• Delayed cutaneous wound healing and persistent skin rashes / contact dermatitis.<br>• Altered allergy sensitivities to environmental microbial colonies inside closed spacecraft.",
+        indicators: [
+            { name: "Body Temperature", val: "36.7 °C" },
+            { name: "White Blood Count", val: "6.8 × 10⁹/L" },
+            { name: "Salivary IgA", val: "Nominal" },
+            { name: "Cutaneous Integrity", val: "Intact" }
+        ],
+        protocols: "Periodic blood/saliva biomarker screening for viral DNA, skin barrier moisturizing lotions, sterile wound care kits, and immune-modulating antioxidant supplements (curcumin, omega-3, NAC).",
+        actionUrl: "nutrition.html",
+        actionText: "Open Immune & Nutrition Lab →"
+    }
+};
+
+document.addEventListener("DOMContentLoaded", function () {
+    const nodes = document.querySelectorAll(".bio-node");
+    const chips = document.querySelectorAll(".chip-btn");
+    const hazardPills = document.querySelectorAll(".hazard-pill");
+
+    function renderSystem(id) {
+        const data = ANATOMY_DATABASE[id];
+        if (!data) return;
+
+        // Update SVG Nodes
+        nodes.forEach(n => {
+            if (n.getAttribute("data-id") === id) {
+                n.classList.add("selected");
+            } else {
+                n.classList.remove("selected");
+            }
+        });
+
+        // Update Chips
+        chips.forEach(c => {
+            if (c.getAttribute("data-id") === id) {
+                c.classList.add("active");
+            } else {
+                c.classList.remove("active");
+            }
+        });
+
+        // Update Panel
+        document.getElementById("diagAvatar").textContent = data.avatar;
+        document.getElementById("diagTitle").textContent = data.title;
+        document.getElementById("diagCode").textContent = data.code;
+        
+        const badge = document.getElementById("diagRiskBadge");
+        badge.textContent = data.risk;
+        badge.className = "diag-risk-badge " + data.riskClass;
+
+        document.getElementById("diagFunction").innerHTML = data.function;
+
+        // Hazards
+        const hazardsContainer = document.getElementById("diagHazards");
+        hazardsContainer.innerHTML = data.hazards.map(h => `<span class="diag-hazard-chip">${h}</span>`).join("");
+
+        document.getElementById("diagRisks").innerHTML = data.risks;
+
+        // Indicators
+        const indicatorsContainer = document.getElementById("diagIndicators");
+        indicatorsContainer.innerHTML = data.indicators.map(ind => `
+            <div class="indicator-item">
+                <span class="indicator-name">${ind.name}</span>
+                <span class="indicator-val">${ind.val}</span>
+            </div>
+        `).join("");
+
+        document.getElementById("diagProtocols").innerHTML = data.protocols;
+
+        // Action button
+        const actionBtn = document.getElementById("diagActionBtn");
+        actionBtn.href = data.actionUrl;
+        actionBtn.innerHTML = `<span>${data.actionText}</span>`;
+    }
+
+    // Click on SVG nodes
+    nodes.forEach(node => {
+        node.addEventListener("click", function () {
+            const id = this.getAttribute("data-id");
+            renderSystem(id);
+        });
+    });
+
+    // Click on quick chips
+    chips.forEach(chip => {
+        chip.addEventListener("click", function () {
+            const id = this.getAttribute("data-id");
+            renderSystem(id);
+        });
+    });
+
+    // Filter by NASA Hazard
+    hazardPills.forEach(pill => {
+        pill.addEventListener("click", function () {
+            hazardPills.forEach(p => p.classList.remove("active"));
+            this.classList.add("active");
+            const filter = this.getAttribute("data-filter");
+
+            nodes.forEach(node => {
+                const id = node.getAttribute("data-id");
+                const item = ANATOMY_DATABASE[id];
+                if (!item) return;
+
+                if (filter === "all") {
+                    node.style.opacity = "1";
+                    node.style.pointerEvents = "auto";
+                } else {
+                    let matches = false;
+                    if (filter === "radiation" && item.hazards.some(h => h.includes("Radiation"))) matches = true;
+                    if (filter === "gravity" && item.hazards.some(h => h.includes("Gravity"))) matches = true;
+                    if (filter === "isolation" && item.hazards.some(h => h.includes("Isolation"))) matches = true;
+                    if (filter === "hostile" && item.hazards.some(h => h.includes("Hostile"))) matches = true;
+                    if (filter === "distance" && item.hazards.some(h => h.includes("Distance"))) matches = true;
+
+                    if (matches) {
+                        node.style.opacity = "1";
+                        node.style.pointerEvents = "auto";
+                    } else {
+                        node.style.opacity = "0.2";
+                        node.style.pointerEvents = "none";
+                    }
+                }
+            });
+        });
+    });
+
+    // Initial render
+    renderSystem("brain");
+});
+</script>
+
+</body>
+</html>

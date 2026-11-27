@@ -1,98 +1,92 @@
-from sqlalchemy import Column, Integer, String, Float, Boolean, DateTime, ForeignKey
-from datetime import datetime, timezone
+# ==============================================================================
+# ASTRO HEALTH - BACKEND MODELS MODULE
+# SQLAlchemy Models for Astronauts, Health Vitals, Radiation, Self-Exams & Tasks
+# ==============================================================================
+
+import datetime
+from sqlalchemy import Column, Integer, String, Float, Boolean, DateTime, Text, ForeignKey
+from sqlalchemy.orm import relationship
 from database import Base
 
-class User(Base):
-    __tablename__ = "users"
+class Astronaut(Base):
+    __tablename__ = "astronauts"
 
     id = Column(Integer, primary_key=True, index=True)
-    full_name = Column(String, nullable=False)
-    email = Column(String, unique=True, index=True, nullable=False)
-    hashed_password = Column(String, nullable=False)
-    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    astronaut_id = Column(String(50), unique=True, index=True, default="ASTRO-7702-EXP8")
+    call_sign = Column(String(50), default="Ares Commander")
+    full_name = Column(String(100), default="Dr. Alexander Cole")
+    email = Column(String(100), unique=True, index=True)
+    age = Column(Integer, default=38)
+    mission_name = Column(String(100), default="Artemis VII - Mars Transit Mission")
+    mission_duration = Column(String(50), default="Day 42 of 180 Days")
+    mission_location = Column(String(100), default="Mars Transit Vehicle (MTV-1)")
+    blood_group = Column(String(10), default="O Positive (Rh+)")
+    
+    # Baseline Health Measurements (1-G Ground Baseline)
+    baseline_hr = Column(Integer, default=62)
+    baseline_bp_sys = Column(Integer, default=118)
+    baseline_bp_dia = Column(Integer, default=76)
+    baseline_spo2 = Column(Float, default=99.0)
+    baseline_bmd_tscore = Column(Float, default=0.1)
+    medical_history = Column(Text, default="No known drug allergies. Mild space motion sickness on Sol 1 resolved.")
 
-class AstronautProfile(Base):
-    __tablename__ = "astronaut_profiles"
+    vitals = relationship("HealthMetric", back_populates="astronaut")
+    radiation_logs = relationship("RadiationLog", back_populates="astronaut")
+    self_exams = relationship("SelfExamRecord", back_populates="astronaut")
+
+
+class HealthMetric(Base):
+    __tablename__ = "health_metrics"
 
     id = Column(Integer, primary_key=True, index=True)
-    user_email = Column(String, unique=True, index=True, nullable=False)
-    full_name = Column(String, nullable=False)
-    age = Column(Integer)
-    gender = Column(String)
-    blood_group = Column(String)
-    height = Column(Float)
-    weight = Column(Float)
-    medical_history = Column(String)
-    allergies = Column(String)
-    emergency_name = Column(String)
-    emergency_phone = Column(String)
-    relationship = Column(String)
-    mission_name = Column(String)
-    launch_date = Column(String)
-    mission_duration = Column(Integer)
+    astronaut_id = Column(Integer, ForeignKey("astronauts.id"))
+    timestamp = Column(DateTime, default=datetime.datetime.utcnow)
+    sol = Column(Integer, default=42)
+    heart_rate = Column(Integer, nullable=False)
+    bp_systolic = Column(Integer, nullable=False)
+    bp_diastolic = Column(Integer, nullable=False)
+    hrv_rmssd = Column(Float, default=52.0)
+    spo2 = Column(Float, default=98.5)
+    body_temp = Column(Float, default=36.7)
+    blood_glucose = Column(Float, default=92.0)
+    status = Column(String(20), default="NOMINAL") # NOMINAL, CAUTION, CRITICAL
+    context = Column(String(50), default="Resting / Baseline")
+
+    astronaut = relationship("Astronaut", back_populates="vitals")
+
 
 class RadiationLog(Base):
     __tablename__ = "radiation_logs"
 
     id = Column(Integer, primary_key=True, index=True)
-    user_email = Column(String, index=True)
-    day = Column(String, nullable=False)
-    source = Column(String, nullable=False)
-    dose_msv = Column(Float, nullable=False)
-    logged_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    astronaut_id = Column(Integer, ForeignKey("astronauts.id"))
+    timestamp = Column(DateTime, default=datetime.datetime.utcnow)
+    daily_dose_msv = Column(Float, default=0.64)
+    cumulative_dose_msv = Column(Float, default=42.8)
+    solar_particle_alert = Column(String(20), default="NORMAL") # NORMAL, ELEVATED, SHELTER_ALARM
 
-class WellnessLog(Base):
-    __tablename__ = "wellness_logs"
+    astronaut = relationship("Astronaut", back_populates="radiation_logs")
 
-    id = Column(Integer, primary_key=True, index=True)
-    user_email = Column(String, index=True)
-    sol = Column(String, nullable=False)
-    mood = Column(Integer, nullable=False)
-    stress = Column(Integer, nullable=False)
-    sleep_hours = Column(Float, nullable=False)
-    fatigue = Column(String, nullable=False)
-    teamwork = Column(String, nullable=False)
-    logged_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
-class TriageSyncRecord(Base):
-    __tablename__ = "triage_sync_records"
+class SelfExamRecord(Base):
+    __tablename__ = "self_exam_records"
 
     id = Column(Integer, primary_key=True, index=True)
-    record_code = Column(String, unique=True, index=True)
-    user_email = Column(String, index=True)
-    symptom = Column(String, nullable=False)
-    severity = Column(Integer, nullable=False)
-    notes = Column(String)
-    recommendation = Column(String)
-    is_synced = Column(Boolean, default=True)
-    logged_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    astronaut_id = Column(Integer, ForeignKey("astronauts.id"))
+    timestamp = Column(DateTime, default=datetime.datetime.utcnow)
+    exam_type = Column(String(50)) # ULTRASOUND_IJV, SANS_VISION, SYMPTOM_CHECK
+    findings = Column(Text)
+    severity = Column(String(20), default="NORMAL") # NORMAL, MILD, MODERATE, URGENT
+    notes = Column(Text, nullable=True)
 
-class GravityHealthLog(Base):
-    __tablename__ = "gravity_health_logs"
+    astronaut = relationship("Astronaut", back_populates="self_exams")
 
-    id = Column(Integer, primary_key=True, index=True)
-    user_email = Column(String, index=True)
-    sol = Column(String, nullable=False)
-    exercise_mins = Column(Integer, nullable=False)
-    strength_score = Column(Integer, nullable=False)
-    bmd_retention = Column(Float, nullable=False)
-    resting_hr = Column(Integer, nullable=False)
-    blood_pressure = Column(String, nullable=False)
-    eye_assessment = Column(String, nullable=False)
-    balance_drill = Column(String, nullable=False)
-    logged_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
-class EnvironmentLog(Base):
-    __tablename__ = "environment_logs"
+class RoutineTask(Base):
+    __tablename__ = "routine_tasks"
 
     id = Column(Integer, primary_key=True, index=True)
-    user_email = Column(String, index=True)
-    sol = Column(String, nullable=False)
-    o2_percent = Column(Float, nullable=False)
-    co2_mmhg = Column(Float, nullable=False)
-    temp_celsius = Column(Float, nullable=False)
-    humidity_percent = Column(Integer, nullable=False)
-    immune_status = Column(String, nullable=False)
-    water_liters = Column(Float, default=0.0)
-    calories_kcal = Column(Integer, default=0)
-    logged_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    title = Column(String(100))
+    time_utc = Column(String(20))
+    category = Column(String(50)) # VITALS, EXERCISE, HYDRATION, SLEEP
+    completed = Column(Boolean, default=False)

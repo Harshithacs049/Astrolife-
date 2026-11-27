@@ -208,8 +208,8 @@
     <div class="dashboard-wrapper">
         <!-- TOP NAVIGATION -->
         <header class="dashboard-nav">
-            <a href="index.html" class="logo" aria-label="AstroLife Home">
-                <span class="logo-icon">✦</span> ASTROLIFE
+            <a href="index.html" class="logo" aria-label="ASTRO HEALTH Home">
+                <span class="logo-icon">✦</span> ASTRO HEALTH
             </a>
 
             <div class="user-profile">
@@ -217,15 +217,16 @@
                 <div>
                     <div id="dashboardUserName" class="user-name-display">Dr. Alexander Cole</div>
                     <div id="userRoleBadge" class="user-role-badge">
-                        <span class="status info" style="font-size:10px;">✦ ASTRONAUT CREW</span>
+                        <span class="status info" style="font-size:10px;">✦ ASTRONAUT CREW (ARTEMIS VII)</span>
                     </div>
                 </div>
             </div>
 
             <div class="dashboard-actions">
+                <a href="body.html" class="btn" style="border-color: #38bdf8; color: #38bdf8; text-decoration: none;">🧬 Body Map</a>
+                <a href="cardio.html" class="btn" style="text-decoration: none;">❤️ Cardio</a>
+                <a href="ai-assistant.html" class="btn" style="border-color: #a855f7; color: #d8b4fe; text-decoration: none;">🤖 Ask AI</a>
                 <span class="btn" id="missionClock">MISSION CLOCK --:--:--</span>
-                <button class="btn" id="audioEnable">🔊 Enable audio</button>
-                <button class="btn" id="muteBtn">Mute</button>
                 <a href="profile.html" class="back-home-link">Profile</a>
                 <button type="button" id="logoutBtn" class="btn-logout">Logout</button>
             </div>
@@ -249,6 +250,16 @@
                     <div class="meta-pill">
                         <small>Active Mission</small>
                         <strong id="missionNameDisplay">Artemis VII - Mars Transit Mission</strong>
+                    </div>
+                    <div class="meta-pill">
+                        <small>Mission Environment</small>
+                        <select id="envSelector" style="background: transparent; color: #38bdf8; border: none; font-size: 11px; font-weight: 700; cursor: pointer; outline: none; padding: 0;" onchange="handleEnvChange(this.value)">
+                            <option value="mars_transit" style="background: #0d1428; color: #fff;">Mars Transit Vehicle (0-G, GCR 0.64 mSv/d)</option>
+                            <option value="iss" style="background: #0d1428; color: #fff;">International Space Station (LEO, 0-G)</option>
+                            <option value="lunar_gateway" style="background: #0d1428; color: #fff;">Lunar Gateway (Deep Space 0-G)</option>
+                            <option value="lunar_surface" style="background: #0d1428; color: #fff;">Lunar Surface Base (1/6th G, Regolith)</option>
+                            <option value="mars_habitat" style="background: #0d1428; color: #fff;">Mars Surface Base (3/8th G, Sol 24.6h)</option>
+                        </select>
                     </div>
                     <div class="meta-pill">
                         <small>Mission Timeline</small>
@@ -468,39 +479,129 @@
                     <p style="font-size: 13px; color: var(--muted); margin-bottom: 24px;">
                         Access specialized telemetry monitoring centers dedicated to deep space environmental hazards and physiological risk domains.
                     </p>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px;">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px;">
+                        <!-- 1. Interactive Body Map -->
+                        <a href="body.html" class="hazard-link-pill" style="border-color: rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.08);">
+                            <div>
+                                <strong style="color: #38bdf8; font-size: 15px; display: block; margin-bottom: 4px;">🧬 Interactive Human Body Map</strong>
+                                <span class="small muted">Full-body 360° scan: SANS, heart, bones, brain</span>
+                            </div>
+                            <span style="color: #38bdf8; font-size: 18px;">→</span>
+                        </a>
+
+                        <!-- 2. Cardiovascular Health -->
+                        <a href="cardio.html" class="hazard-link-pill" style="border-color: rgba(248, 113, 113, 0.4); background: rgba(248, 113, 113, 0.08);">
+                            <div>
+                                <strong style="color: #f87171; font-size: 15px; display: block; margin-bottom: 4px;">❤️ Cardiovascular Telemetry</strong>
+                                <span class="small muted">HR, BP, HRV, cephalad fluid shift & LBNP</span>
+                            </div>
+                            <span style="color: #f87171; font-size: 18px;">→</span>
+                        </a>
+
+                        <!-- 3. Bone & Muscle Health -->
+                        <a href="bone-muscle.html" class="hazard-link-pill" style="border-color: rgba(74, 222, 128, 0.4); background: rgba(74, 222, 128, 0.08);">
+                            <div>
+                                <strong style="color: #4ade80; font-size: 15px; display: block; margin-bottom: 4px;">🦴 Bone & Muscle Countermeasures</strong>
+                                <span class="small muted">DXA T-score, bone resorption & ARED exercise</span>
+                            </div>
+                            <span style="color: #4ade80; font-size: 18px;">→</span>
+                        </a>
+
+                        <!-- 4. Medical Self-Exam -->
+                        <a href="self-exam.html" class="hazard-link-pill" style="border-color: rgba(168, 85, 247, 0.4); background: rgba(168, 85, 247, 0.08);">
+                            <div>
+                                <strong style="color: #d8b4fe; font-size: 15px; display: block; margin-bottom: 4px;">🔬 Medical Self-Exam & Ultrasound</strong>
+                                <span class="small muted">SANS eye exam, IJV Doppler & upload tool</span>
+                            </div>
+                            <span style="color: #d8b4fe; font-size: 18px;">→</span>
+                        </a>
+
+                        <!-- 5. AstroAI Health Assistant -->
+                        <a href="ai-assistant.html" class="hazard-link-pill" style="border-color: rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.08);">
+                            <div>
+                                <strong style="color: #38bdf8; font-size: 15px; display: block; margin-bottom: 4px;">🤖 AstroAI Health Assistant</strong>
+                                <span class="small muted">Ask questions, explain biomarkers & NASA HRP</span>
+                            </div>
+                            <span style="color: #38bdf8; font-size: 18px;">→</span>
+                        </a>
+
+                        <!-- 6. Health Analytics -->
+                        <a href="analytics.html" class="hazard-link-pill">
+                            <div>
+                                <strong style="color: #fff; font-size: 15px; display: block; margin-bottom: 4px;">📊 Health Analytics & Correlations</strong>
+                                <span class="small muted">Multi-parameter charts & Flight Surgeon dossier</span>
+                            </div>
+                            <span style="color: #4ade80; font-size: 18px;">→</span>
+                        </a>
+
+                        <!-- 7. Space Radiation -->
                         <a href="radiation.html" class="hazard-link-pill">
                             <div>
-                                <strong style="color: #fff; font-size: 15px; display: block; margin-bottom: 4px;">☼ Space Radiation</strong>
-                                <span class="small muted">Track radiation dose & cumulative exposure</span>
+                                <strong style="color: #fff; font-size: 15px; display: block; margin-bottom: 4px;">☼ Space Radiation & CANS</strong>
+                                <span class="small muted">GCR/SPE dose, cumulative exposure & alerts</span>
                             </div>
                             <span style="color: #4ade80; font-size: 18px;">→</span>
                         </a>
+
+                        <!-- 8. Isolation & Confinement -->
                         <a href="mental-wellness.html" class="hazard-link-pill">
                             <div>
-                                <strong style="color: #fff; font-size: 15px; display: block; margin-bottom: 4px;">☾ Isolation & Confinement</strong>
-                                <span class="small muted">Record mood, stress & sleep quality</span>
+                                <strong style="color: #fff; font-size: 15px; display: block; margin-bottom: 4px;">☾ Isolation & Mental Wellness</strong>
+                                <span class="small muted">Record mood, anxiety, fatigue & sleep metrics</span>
                             </div>
                             <span style="color: #4ade80; font-size: 18px;">→</span>
                         </a>
+
+                        <!-- 9. Distance from Earth -->
                         <a href="distance-support.html" class="hazard-link-pill">
                             <div>
-                                <strong style="color: #fff; font-size: 15px; display: block; margin-bottom: 4px;">⌁ Distance from Earth</strong>
-                                <span class="small muted">Display comms delay & offline protocols</span>
+                                <strong style="color: #fff; font-size: 15px; display: block; margin-bottom: 4px;">⌁ Distance from Earth & Autonomy</strong>
+                                <span class="small muted">Communication latency & offline decision-support</span>
                             </div>
                             <span style="color: #4ade80; font-size: 18px;">→</span>
                         </a>
+
+                        <!-- 10. Gravity Fields -->
                         <a href="gravity-health.html" class="hazard-link-pill">
                             <div>
-                                <strong style="color: #fff; font-size: 15px; display: block; margin-bottom: 4px;">◉ Gravity & Microgravity</strong>
-                                <span class="small muted">Monitor cardiovascular & bone health</span>
+                                <strong style="color: #fff; font-size: 15px; display: block; margin-bottom: 4px;">◉ Altered Gravity Fields (0G / Lunar)</strong>
+                                <span class="small muted">Sensory-motor, vestibular & fluid adaptations</span>
                             </div>
                             <span style="color: #4ade80; font-size: 18px;">→</span>
                         </a>
+
+                        <!-- 11. Closed Environment ECLSS -->
                         <a href="hostile-environment.html" class="hazard-link-pill">
                             <div>
-                                <strong style="color: #fff; font-size: 15px; display: block; margin-bottom: 4px;">⌂ Closed Environment</strong>
-                                <span class="small muted">Monitor oxygen, CO₂, temperature & humidity</span>
+                                <strong style="color: #fff; font-size: 15px; display: block; margin-bottom: 4px;">⌂ Closed Habitat Life Support (ECLSS)</strong>
+                                <span class="small muted">CO₂ levels, air loop, microbial biofilm & dust</span>
+                            </div>
+                            <span style="color: #4ade80; font-size: 18px;">→</span>
+                        </a>
+
+                        <!-- 12. Nutrition & Immune -->
+                        <a href="nutrition.html" class="hazard-link-pill">
+                            <div>
+                                <strong style="color: #fff; font-size: 15px; display: block; margin-bottom: 4px;">🥗 Immune & Nutrition Lab</strong>
+                                <span class="small muted">Calories, hydration, blood glucose & viral shedding</span>
+                            </div>
+                            <span style="color: #4ade80; font-size: 18px;">→</span>
+                        </a>
+
+                        <!-- 13. Daily Routine -->
+                        <a href="routine.html" class="hazard-link-pill">
+                            <div>
+                                <strong style="color: #fff; font-size: 15px; display: block; margin-bottom: 4px;">📅 Daily Mission Routine</strong>
+                                <span class="small muted">UTC schedule, task reminders & checklist</span>
+                            </div>
+                            <span style="color: #4ade80; font-size: 18px;">→</span>
+                        </a>
+
+                        <!-- 14. Educational Resources -->
+                        <a href="resources.html" class="hazard-link-pill">
+                            <div>
+                                <strong style="color: #fff; font-size: 15px; display: block; margin-bottom: 4px;">📚 NASA HRP Research Library</strong>
+                                <span class="small muted">Scientific evidence, Twins Study & CSA citations</span>
                             </div>
                             <span style="color: #4ade80; font-size: 18px;">→</span>
                         </a>
@@ -851,6 +952,20 @@
     function stopStream(){
         if(streamTimer){clearInterval(streamTimer);streamTimer=null;toast("Telemetry stream paused.");}
     }
+
+    window.handleEnvChange = function(envKey) {
+        const envProfiles = {
+            mars_transit: { name: "Artemis VII - Mars Transit Mission", rad: "0.64 mSv/d", grav: "0-G Microgravity", commLag: "4.2 min" },
+            iss: { name: "Expedition 72 - ISS Orbit (LEO)", rad: "0.35 mSv/d", grav: "0-G Microgravity", commLag: "Real-Time" },
+            lunar_gateway: { name: "Lunar Gateway Station (NRHO)", rad: "0.80 mSv/d", grav: "0-G Microgravity", commLag: "1.3 sec" },
+            lunar_surface: { name: "Artemis Base Camp (Lunar 1/6g)", rad: "0.72 mSv/d", grav: "1/6th G", commLag: "1.3 sec" },
+            mars_habitat: { name: "Ares Habitat Alpha (Mars 3/8g)", rad: "0.52 mSv/d", grav: "3/8th G", commLag: "14.2 min" }
+        };
+        const p = envProfiles[envKey] || envProfiles.mars_transit;
+        const missionDisplay = document.getElementById("missionNameDisplay");
+        if(missionDisplay) missionDisplay.textContent = p.name;
+        toast("✦ Environment: " + p.name + " (" + p.grav + ", Comms: " + p.commLag + ")");
+    };
 
     window.astroAck = acknowledge;
     window.addEventListener("DOMContentLoaded", init);

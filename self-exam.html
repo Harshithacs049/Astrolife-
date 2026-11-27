@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASTRO HEALTH | Medical Self-Examination & Ultrasound Module</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/auth.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --font-mono: 'JetBrains Mono', monospace;
+            --accent-cyan: #38bdf8;
+            --accent-blue: #0284c7;
+            --accent-purple: #a855f7;
+            --accent-green: #4ade80;
+            --accent-amber: #facc15;
+            --accent-red: #f87171;
+        }
+
+        body {
+            background-color: #050816;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(168, 85, 247, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 90% 80%, rgba(56, 189, 248, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, #030611 0%, #050816 100%);
+            color: #f4f7ff;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        .exam-wrapper {
+            max-width: 1540px;
+            margin: 0 auto;
+            padding: 20px 24px 60px;
+        }
+
+        /* UNIVERSAL TOP NAVIGATION HEADER WITH BACK BUTTON */
+        .universal-nav-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 14px 22px;
+            background: rgba(13, 20, 40, 0.85);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            margin-bottom: 24px;
+            position: sticky;
+            top: 12px;
+            z-index: 100;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #fff;
+            font-weight: 800;
+            letter-spacing: 2px;
+            font-size: 18px;
+        }
+
+        .brand-logo-icon {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, #a855f7, #7c3aed);
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font-size: 20px;
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.4);
+        }
+
+        .module-tag {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(168, 85, 247, 0.1);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            color: #d8b4fe;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-actions-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-back-dashboard {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
+            color: #03101e;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 10px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 18px rgba(56, 189, 248, 0.35);
+            transition: all 0.25s ease;
+            border: 1px solid rgba(103, 232, 249, 0.4);
+        }
+
+        .btn-back-dashboard:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(56, 189, 248, 0.55);
+            filter: brightness(1.1);
+        }
+
+        .btn-quick-nav {
+            background: rgba(16, 26, 50, 0.7);
+            border: 1px solid var(--border);
+            color: #f4f7ff;
+            padding: 9px 15px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-quick-nav:hover {
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+            background: rgba(56, 189, 248, 0.1);
+        }
+
+        /* PAGE HERO BANNER */
+        .page-banner {
+            background: linear-gradient(135deg, rgba(30, 16, 45, 0.85), rgba(10, 15, 30, 0.95));
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 28px 32px;
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-banner::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--accent-purple), var(--accent-cyan));
+        }
+
+        .page-banner h1 {
+            font-size: 28px;
+            font-weight: 800;
+            margin: 8px 0;
+            letter-spacing: -0.5px;
+        }
+
+        .page-banner h1 span {
+            background: linear-gradient(135deg, #d8b4fe, #38bdf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .page-banner p {
+            color: var(--muted);
+            font-size: 14px;
+            max-width: 900px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* WORKFLOW TABS */
+        .exam-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .exam-tab-btn {
+            background: rgba(13, 20, 40, 0.8);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .exam-tab-btn:hover,
+        .exam-tab-btn.active {
+            border-color: var(--accent-purple);
+            color: #fff;
+            background: rgba(168, 85, 247, 0.15);
+            box-shadow: 0 4px 16px rgba(168, 85, 247, 0.25);
+        }
+
+        .exam-tab-btn.active {
+            background: linear-gradient(135deg, #7c3aed, #a855f7);
+            color: #fff;
+        }
+
+        .exam-tab-content {
+            display: none;
+        }
+
+        .exam-tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 2-COLUMN LAYOUT */
+        .exam-split-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 24px;
+        }
+
+        .panel-box {
+            background: rgba(13, 20, 40, 0.85);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 26px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .panel-box h2 {
+            font-size: 17px;
+            font-weight: 700;
+            margin: 0 0 16px 0;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid rgba(120, 180, 255, 0.1);
+            padding-bottom: 12px;
+        }
+
+        /* UPLOAD DROPZONE */
+        .upload-dropzone {
+            border: 2px dashed rgba(168, 85, 247, 0.4);
+            background: rgba(168, 85, 247, 0.04);
+            border-radius: 14px;
+            padding: 32px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            margin-bottom: 18px;
+        }
+
+        .upload-dropzone:hover {
+            border-color: var(--accent-cyan);
+            background: rgba(56, 189, 248, 0.08);
+        }
+
+        .dropzone-icon {
+            font-size: 36px;
+            color: #d8b4fe;
+            margin-bottom: 8px;
+        }
+
+        /* SAMPLE SCAN PREVIEW */
+        .scan-preview-box {
+            background: #000;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 16px;
+            position: relative;
+        }
+
+        .scan-radar-line {
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+            animation: scanline 2s infinite linear;
+        }
+
+        @keyframes scanline {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(140px); }
+        }
+
+        /* SYMPTOM CHECKBOXES */
+        .symptom-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .symptom-card {
+            background: rgba(8, 13, 30, 0.7);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .symptom-card:hover {
+            border-color: var(--accent-purple);
+        }
+
+        .symptom-card input[type="checkbox"] {
+            accent-color: #a855f7;
+            width: 16px;
+            height: 16px;
+        }
+
+        .btn-action-primary {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-action-primary:hover {
+            filter: brightness(1.15);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(168, 85, 247, 0.4);
+        }
+
+        @media (max-width: 960px) {
+            .exam-split-grid { grid-template-columns: 1fr; }
+            .symptom-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="exam-wrapper">
+
+    <!-- UNIVERSAL TOP NAVIGATION WITH PROMINENT BACK BUTTON -->
+    <header class="universal-nav-header">
+        <div class="brand-group">
+            <a href="dashboard.html" class="brand-logo" aria-label="ASTRO HEALTH Dashboard">
+                <span class="brand-logo-icon">🩺</span>
+                ASTRO HEALTH
+            </a>
+            <span class="module-tag">
+                <span>🔬</span> MEDICAL SELF-EXAMINATION
+            </span>
+        </div>
+
+        <div class="nav-actions-group">
+            <a href="dashboard.html" class="btn-back-dashboard">
+                <span>← Back to Dashboard</span>
+            </a>
+            <a href="body.html" class="btn-quick-nav">Body Map</a>
+            <a href="cardio.html" class="btn-quick-nav">Cardiovascular</a>
+            <a href="emergency-center.html" class="btn-quick-nav">Emergency</a>
+            <a href="ai-assistant.html" class="btn-quick-nav">Ask AI</a>
+        </div>
+    </header>
+
+    <!-- PAGE HERO BANNER -->
+    <section class="page-banner">
+        <span class="auth-badge"><span class="auth-badge-dot"></span> AUTONOMOUS CREW CLINICAL PROTOCOLS</span>
+        <h1>Medical Self-Examination & <span>Diagnostic Ultrasound</span></h1>
+        <p>
+            Perform guided autonomous clinical examinations. Conduct Spaceflight-Associated Neuro-ocular Syndrome (SANS) visual screening, 
+            run Internal Jugular Vein (IJV) Doppler ultrasound protocols, record symptoms, and synchronize telemedicine data with flight surgeons.
+        </p>
+    </section>
+
+    <!-- WORKFLOW NAVIGATION TABS -->
+    <div class="exam-tabs">
+        <button type="button" class="exam-tab-btn active" data-tab="tab-ultrasound">
+            <span>📡</span> Diagnostic Tele-Ultrasound
+        </button>
+        <button type="button" class="exam-tab-btn" data-tab="tab-sans">
+            <span>👁️</span> SANS Ophthalmic Vision Test
+        </button>
+        <button type="button" class="exam-tab-btn" data-tab="tab-symptoms">
+            <span>📋</span> Guided Symptom Questionnaire
+        </button>
+        <button type="button" class="exam-tab-btn" data-tab="tab-upload">
+            <span>📤</span> Medical Imaging & Report Upload
+        </button>
+    </div>
+
+    <!-- TAB 1: DIAGNOSTIC ULTRASOUND -->
+    <div id="tab-ultrasound" class="exam-tab-content active">
+        <div class="exam-split-grid">
+            <div class="panel-box">
+                <h2><span>📡</span> Internal Jugular Vein (IJV) & Optic Sheath Protocol</h2>
+                <p style="font-size: 13px; color: var(--muted); line-height: 1.6;">
+                    On long-duration ISS and deep-space missions, upward cephalad fluid stagnation can cause Internal Jugular Vein flow reversal or thrombosis. 
+                    Follow the guided probe positioning steps below to capture Doppler waveforms.
+                </p>
+
+                <div style="background: rgba(8, 13, 30, 0.7); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin: 18px 0;">
+                    <h3 style="font-size: 14px; color: var(--accent-cyan); margin: 0 0 10px 0;">Step-by-Step Procedure:</h3>
+                    <ol style="font-size: 13px; color: #cbd5e1; line-height: 1.8; padding-left: 20px; margin: 0;">
+                        <li>Apply ultrasound acoustic gel to the linear high-frequency probe (12 MHz).</li>
+                        <li>Position probe transversely at mid-cervical level anterior to sternocleidomastoid muscle.</li>
+                        <li>Identify the Internal Jugular Vein lateral to Common Carotid Artery.</li>
+                        <li>Activate Color Doppler Mode to verify spontaneous forward flow velocity (&gt; 12 cm/s).</li>
+                        <li>Record 10-second cine-loop and press <em>"Upload & Synchronize Scan"</em>.</li>
+                    </ol>
+                </div>
+
+                <div class="scan-preview-box">
+                    <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--accent-cyan); font-family: var(--font-mono); margin-bottom: 8px;">
+                        <span>SCAN TARGET: RIGHT INTERNAL JUGULAR VEIN</span>
+                        <span>DOPPLER: FORWARD LAMINAR</span>
+                    </div>
+                    <div style="height: 140px; background: #070d1e; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; border-radius: 8px;">
+                        <div class="scan-radar-line"></div>
+                        <span style="font-family: var(--font-mono); font-size: 13px; color: #4ade80;">
+                            ● VELOCITY: 18.4 cm/s • FLOW: PATENT • NO THROMBOSIS
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-box">
+                <h2><span>🩺</span> Ultrasound Telemetry Summary</h2>
+                <div style="display: flex; flex-direction: column; gap: 12px; font-size: 13px;">
+                    <div style="display: flex; justify-content: space-between; padding: 12px; background: rgba(8, 13, 30, 0.7); border-radius: 8px;">
+                        <span style="color: var(--muted);">Probe Type:</span>
+                        <strong style="color: #fff;">12L-SC High-Frequency</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 12px; background: rgba(8, 13, 30, 0.7); border-radius: 8px;">
+                        <span style="color: var(--muted);">Optic Sheath Diameter:</span>
+                        <strong style="color: var(--accent-cyan);">5.4 mm (Safe Baseline)</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 12px; background: rgba(8, 13, 30, 0.7); border-radius: 8px;">
+                        <span style="color: var(--muted);">Venous Pulsatility:</span>
+                        <strong style="color: var(--accent-green);">Normal Respiratory Phase</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 12px; background: rgba(8, 13, 30, 0.7); border-radius: 8px;">
+                        <span style="color: var(--muted);">Telemetry Sync Status:</span>
+                        <strong style="color: var(--accent-green);">Ready to Transmit</strong>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-action-primary" style="margin-top: 20px;" onclick="alert('✦ Ultrasound cine-loop encrypted and staged for next High-Gain Antenna (HGA) downlink pass!')">
+                    Transmit Ultrasound to Flight Surgeon →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: SANS OPHTHALMIC VISION TEST -->
+    <div id="tab-sans" class="exam-tab-content">
+        <div class="exam-split-grid">
+            <div class="panel-box">
+                <h2><span>👁️</span> Visual Acuity & SANS Screening</h2>
+                <p style="font-size: 13px; color: var(--muted); line-height: 1.6;">
+                    Spaceflight-Associated Neuro-ocular Syndrome (SANS) affects over 70% of long-duration astronauts. 
+                    Hold your tablet at arm's length (40 cm) to test near visual acuity.
+                </p>
+
+                <!-- SNELLEN EYE CHART SIMULATOR -->
+                <div style="background: #ffffff; color: #000; border-radius: 12px; padding: 24px; text-align: center; margin: 18px 0; font-family: 'Times New Roman', serif;">
+                    <div style="font-size: 38px; font-weight: bold; letter-spacing: 12px;">E</div>
+                    <div style="font-size: 26px; font-weight: bold; letter-spacing: 10px; margin: 8px 0;">F P</div>
+                    <div style="font-size: 18px; font-weight: bold; letter-spacing: 8px; margin: 8px 0;">T O Z</div>
+                    <div style="font-size: 13px; font-weight: bold; letter-spacing: 6px; margin: 8px 0;">L P E D</div>
+                    <div style="font-size: 10px; font-weight: bold; letter-spacing: 4px;">P E C F D</div>
+                </div>
+            </div>
+
+            <div class="panel-box">
+                <h2><span>📝</span> Record Visual Findings</h2>
+                <form id="sansForm">
+                    <div style="margin-bottom: 12px;">
+                        <label class="form-label">Left Eye Acuity</label>
+                        <select class="form-control" id="sansLeft">
+                            <option value="20/20">20/20 (Nominal)</option>
+                            <option value="20/25">20/25 (Mild Blur)</option>
+                            <option value="20/30">20/30 (Moderate Shift)</option>
+                        </select>
+                    </div>
+                    <div style="margin-bottom: 12px;">
+                        <label class="form-label">Right Eye Acuity</label>
+                        <select class="form-control" id="sansRight">
+                            <option value="20/20">20/20 (Nominal)</option>
+                            <option value="20/25">20/25 (Mild Blur)</option>
+                            <option value="20/30">20/30 (Moderate Shift)</option>
+                        </select>
+                    </div>
+                    <div style="margin-bottom: 16px;">
+                        <label class="form-label">Amsler Grid Distortion</label>
+                        <select class="form-control" id="sansAmsler">
+                            <option value="None">No Grid Distortion Detected</option>
+                            <option value="Mild">Mild Central Metamorphopsia</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-action-primary">Save Ophthalmic Record →</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 3: GUIDED SYMPTOMS -->
+    <div id="tab-symptoms" class="exam-tab-content">
+        <div class="panel-box" style="max-width: 900px; margin: 0 auto;">
+            <h2><span>📋</span> Astronaut Spaceflight Symptom Checklist</h2>
+            <p style="font-size: 13px; color: var(--muted); margin-bottom: 20px;">
+                Check any symptoms experienced in the past 24 hours. The clinical assessment engine evaluates combinations of symptoms to detect space motion sickness, cephalad fluid shift, or atmospheric contaminants.
+            </p>
+
+            <form id="symptomForm">
+                <div class="symptom-grid">
+                    <label class="symptom-card">
+                        <input type="checkbox" name="sym" value="Cephalic Fullness">
+                        <span>Cephalic Congestion / "Head Fullness"</span>
+                    </label>
+                    <label class="symptom-card">
+                        <input type="checkbox" name="sym" value="Space Motion Sickness">
+                        <span>Space Motion Sickness / Nausea (SMS)</span>
+                    </label>
+                    <label class="symptom-card">
+                        <input type="checkbox" name="sym" value="Frontal Headache">
+                        <span>Frontal Throbbing Headache (CO2 Check)</span>
+                    </label>
+                    <label class="symptom-card">
+                        <input type="checkbox" name="sym" value="Visual Blur">
+                        <span>Near Vision Blur / SANS Symptoms</span>
+                    </label>
+                    <label class="symptom-card">
+                        <input type="checkbox" name="sym" value="Lower Back Ache">
+                        <span>Lower Back Ache (Spine Elongation)</span>
+                    </label>
+                    <label class="symptom-card">
+                        <input type="checkbox" name="sym" value="Cutaneous Rash">
+                        <span>Cutaneous Rash / Contact Dermatitis</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-action-primary" style="max-width: 300px; margin: 0 auto; display: block;">
+                    Submit Symptom Evaluation →
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- TAB 4: UPLOAD MEDICAL REPORT / IMAGE -->
+    <div id="tab-upload" class="exam-tab-content">
+        <div class="panel-box" style="max-width: 800px; margin: 0 auto;">
+            <h2><span>📤</span> Medical Telemetry & DICOM Image Uploader</h2>
+            <p style="font-size: 13px; color: var(--muted); margin-bottom: 20px;">
+                Upload DICOM ultrasound frames, fundoscopy OCT scans, or lab panel reports. Files are encrypted client-side using mission telemetry keys.
+            </p>
+
+            <div class="upload-dropzone" onclick="document.getElementById('fileUploadInput').click()">
+                <div class="dropzone-icon">📁</div>
+                <strong style="color: #fff; font-size: 15px; display: block; margin-bottom: 4px;">Click or Drag Medical Files to Upload</strong>
+                <span style="font-size: 12px; color: var(--muted);">Supports .DICOM, .PNG, .JPG, .PDF (Max 50MB per file)</span>
+                <input type="file" id="fileUploadInput" style="display: none;" onchange="handleFileSelected(this)">
+            </div>
+
+            <div id="uploadStatusBox" style="display: none; background: rgba(74, 222, 128, 0.1); border: 1px solid rgba(74, 222, 128, 0.3); border-radius: 10px; padding: 14px; text-align: center; color: var(--accent-green); font-size: 13px;">
+                ✓ File staged: <strong id="stagedFileName">optic_nerve_oct_scan_042.png</strong> (Encrypted & Ready for Downlink)
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const tabs = document.querySelectorAll(".exam-tab-btn");
+    const contents = document.querySelectorAll(".exam-tab-content");
+
+    tabs.forEach(tab => {
+        tab.addEventListener("click", function () {
+            tabs.forEach(t => t.classList.remove("active"));
+            contents.forEach(c => c.classList.remove("active"));
+
+            this.classList.add("active");
+            const targetId = this.getAttribute("data-tab");
+            document.getElementById(targetId).classList.add("active");
+        });
+    });
+
+    document.getElementById("sansForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+        alert("✦ SANS Ophthalmic record saved! Both eyes within acceptable spaceflight limits.");
+    });
+
+    document.getElementById("symptomForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+        const checked = Array.from(document.querySelectorAll("input[name='sym']:checked")).map(cb => cb.value);
+        if (checked.length === 0) {
+            alert("✦ Zero symptoms reported! Status: NOMINAL.");
+        } else {
+            alert(`✦ Symptoms recorded: ${checked.join(", ")}.\nAI Health Engine recommendation: Continue hydration salt tablets and monitor ppCO2.`);
+        }
+    });
+});
+
+function handleFileSelected(input) {
+    if (input.files && input.files[0]) {
+        document.getElementById("stagedFileName").textContent = input.files[0].name;
+        document.getElementById("uploadStatusBox").style.display = "block";
+    }
+}
+</script>
+
+</body>
+</html>

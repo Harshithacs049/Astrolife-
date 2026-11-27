@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASTRO HEALTH | Cardiovascular Health Module</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/auth.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --font-mono: 'JetBrains Mono', monospace;
+            --accent-cyan: #38bdf8;
+            --accent-blue: #0284c7;
+            --accent-purple: #a855f7;
+            --accent-green: #4ade80;
+            --accent-amber: #facc15;
+            --accent-red: #f87171;
+        }
+
+        body {
+            background-color: #050816;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(248, 113, 113, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(56, 189, 248, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, #030611 0%, #050816 100%);
+            color: #f4f7ff;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        .cardio-wrapper {
+            max-width: 1540px;
+            margin: 0 auto;
+            padding: 20px 24px 60px;
+        }
+
+        /* UNIVERSAL TOP NAVIGATION HEADER WITH BACK BUTTON */
+        .universal-nav-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 14px 22px;
+            background: rgba(13, 20, 40, 0.85);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            margin-bottom: 24px;
+            position: sticky;
+            top: 12px;
+            z-index: 100;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #fff;
+            font-weight: 800;
+            letter-spacing: 2px;
+            font-size: 18px;
+        }
+
+        .brand-logo-icon {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, #f87171, #ef4444);
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font-size: 20px;
+            box-shadow: 0 0 15px rgba(248, 113, 113, 0.4);
+        }
+
+        .module-tag {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(248, 113, 113, 0.1);
+            border: 1px solid rgba(248, 113, 113, 0.3);
+            color: var(--accent-red);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-actions-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-back-dashboard {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
+            color: #03101e;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 10px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 18px rgba(56, 189, 248, 0.35);
+            transition: all 0.25s ease;
+            border: 1px solid rgba(103, 232, 249, 0.4);
+        }
+
+        .btn-back-dashboard:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(56, 189, 248, 0.55);
+            filter: brightness(1.1);
+        }
+
+        .btn-quick-nav {
+            background: rgba(16, 26, 50, 0.7);
+            border: 1px solid var(--border);
+            color: #f4f7ff;
+            padding: 9px 15px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-quick-nav:hover {
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+            background: rgba(56, 189, 248, 0.1);
+        }
+
+        /* PAGE HERO BANNER */
+        .page-banner {
+            background: linear-gradient(135deg, rgba(28, 16, 32, 0.85), rgba(10, 15, 30, 0.95));
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 28px 32px;
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-banner::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--accent-red), var(--accent-cyan));
+        }
+
+        .page-banner h1 {
+            font-size: 28px;
+            font-weight: 800;
+            margin: 8px 0;
+            letter-spacing: -0.5px;
+        }
+
+        .page-banner h1 span {
+            background: linear-gradient(135deg, #f87171, #38bdf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .page-banner p {
+            color: var(--muted);
+            font-size: 14px;
+            max-width: 900px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* TOP METRIC CARDS GRID (4 METRICS) */
+        .metric-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .cardio-card {
+            background: linear-gradient(150deg, rgba(16, 26, 50, 0.85), rgba(9, 15, 32, 0.95));
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cardio-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .cardio-card-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--muted);
+        }
+
+        .cardio-val {
+            font-family: var(--font-mono);
+            font-size: 30px;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: -0.5px;
+            margin-bottom: 4px;
+        }
+
+        .cardio-sub {
+            font-size: 12px;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .delta-pill {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 6px;
+        }
+
+        .delta-normal {
+            background: rgba(74, 222, 128, 0.15);
+            color: var(--accent-green);
+        }
+
+        .delta-watch {
+            background: rgba(250, 204, 21, 0.15);
+            color: var(--accent-amber);
+        }
+
+        /* MAIN CONTENT SPLIT: CHART (LEFT) & LOGGER / PROTOCOLS (RIGHT) */
+        .cardio-split-grid {
+            display: grid;
+            grid-template-columns: 1.55fr 1fr;
+            gap: 24px;
+            margin-bottom: 28px;
+        }
+
+        .panel-box {
+            background: rgba(13, 20, 40, 0.85);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 26px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .panel-box-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            border-bottom: 1px solid rgba(120, 180, 255, 0.12);
+            padding-bottom: 14px;
+        }
+
+        .panel-box-header h2 {
+            font-size: 17px;
+            font-weight: 700;
+            margin: 0;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* FORM STYLES */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            height: 42px;
+            background: rgba(8, 13, 30, 0.8);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: #fff;
+            padding: 0 12px;
+            font-family: inherit;
+            font-size: 13px;
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+            background: rgba(13, 20, 45, 0.95);
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+        }
+
+        .btn-submit-vitals {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
+            color: #03101e;
+            font-weight: 700;
+            font-size: 13px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 6px;
+        }
+
+        .btn-submit-vitals:hover {
+            filter: brightness(1.1);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(56, 189, 248, 0.4);
+        }
+
+        /* ORTHOSTATIC RISK & CEPHALIC SHIFT BANNER */
+        .shift-notice-box {
+            background: linear-gradient(135deg, rgba(248, 113, 113, 0.08), rgba(250, 204, 21, 0.05));
+            border: 1px solid rgba(248, 113, 113, 0.25);
+            border-radius: 14px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .shift-notice-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--accent-red);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .shift-notice-desc {
+            font-size: 12px;
+            color: #cbd5e1;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* HISTORY TABLE */
+        .table-responsive {
+            overflow-x: auto;
+            margin-top: 14px;
+        }
+
+        .cardio-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+            text-align: left;
+        }
+
+        .cardio-table th {
+            color: var(--accent-cyan);
+            font-size: 10.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+            font-weight: 700;
+        }
+
+        .cardio-table td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(120, 180, 255, 0.08);
+            color: #e2e8f0;
+        }
+
+        .status-badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
+            text-transform: uppercase;
+        }
+
+        .badge-nominal { background: rgba(74, 222, 128, 0.15); color: #4ade80; }
+        .badge-elevated { background: rgba(250, 204, 21, 0.15); color: #facc15; }
+
+        @media (max-width: 1080px) {
+            .metric-cards-grid { grid-template-columns: repeat(2, 1fr); }
+            .cardio-split-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 640px) {
+            .metric-cards-grid { grid-template-columns: 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="cardio-wrapper">
+
+    <!-- UNIVERSAL TOP NAVIGATION WITH PROMINENT BACK BUTTON -->
+    <header class="universal-nav-header">
+        <div class="brand-group">
+            <a href="dashboard.html" class="brand-logo" aria-label="ASTRO HEALTH Dashboard">
+                <span class="brand-logo-icon">❤️</span>
+                ASTRO HEALTH
+            </a>
+            <span class="module-tag">
+                <span>⚡</span> CARDIOVASCULAR HEALTH MODULE
+            </span>
+        </div>
+
+        <div class="nav-actions-group">
+            <a href="dashboard.html" class="btn-back-dashboard">
+                <span>← Back to Dashboard</span>
+            </a>
+            <a href="body.html" class="btn-quick-nav">Body Map</a>
+            <a href="bone-muscle.html" class="btn-quick-nav">Bones & Muscle</a>
+            <a href="radiation.html" class="btn-quick-nav">Radiation</a>
+            <a href="self-exam.html" class="btn-quick-nav">Self-Exam</a>
+        </div>
+    </header>
+
+    <!-- PAGE HERO BANNER -->
+    <section class="page-banner">
+        <span class="auth-badge"><span class="auth-badge-dot"></span> NASA FLIGHT SURGEON BIOMEDICAL CONSOLE</span>
+        <h1>Cardiovascular Health & <span>Microgravity Hemodynamics</span></h1>
+        <p>
+            Monitor resting heart rate, blood pressure, heart rate variability (rMSSD), and stroke volume. 
+            Track cephalad fluid shift compensation, cardiac deconditioning, and orthostatic tolerance countermeasures for lunar/Martian re-adaptation.
+        </p>
+    </section>
+
+    <!-- 4 TOP TELEMETRY CARDS -->
+    <div class="metric-cards-grid">
+        <div class="cardio-card">
+            <div class="cardio-card-header">
+                <span class="cardio-card-title">Resting Heart Rate</span>
+                <span style="color: var(--accent-red); font-size: 16px;">❤️</span>
+            </div>
+            <div class="cardio-val" id="dispHR">64 <span style="font-size: 14px; color: var(--muted); font-weight: normal;">BPM</span></div>
+            <div class="cardio-sub">
+                <span>Baseline: 62 BPM</span>
+                <span class="delta-pill delta-normal">+2 BPM (Nominal)</span>
+            </div>
+        </div>
+
+        <div class="cardio-card">
+            <div class="cardio-card-header">
+                <span class="cardio-card-title">Blood Pressure</span>
+                <span style="color: var(--accent-cyan); font-size: 16px;">🩺</span>
+            </div>
+            <div class="cardio-val" id="dispBP">118 / 76 <span style="font-size: 14px; color: var(--muted); font-weight: normal;">mmHg</span></div>
+            <div class="cardio-sub">
+                <span>MAP: 90 mmHg</span>
+                <span class="delta-pill delta-normal">Optimal Target</span>
+            </div>
+        </div>
+
+        <div class="cardio-card">
+            <div class="cardio-card-header">
+                <span class="cardio-card-title">Heart Rate Variability</span>
+                <span style="color: var(--accent-purple); font-size: 16px;">📈</span>
+            </div>
+            <div class="cardio-val" id="dispHRV">52 <span style="font-size: 14px; color: var(--muted); font-weight: normal;">ms</span></div>
+            <div class="cardio-sub">
+                <span>rMSSD Parasympathetic</span>
+                <span class="delta-pill delta-normal">High Resilience</span>
+            </div>
+        </div>
+
+        <div class="cardio-card">
+            <div class="cardio-card-header">
+                <span class="cardio-card-title">Estimated Stroke Volume</span>
+                <span style="color: var(--accent-green); font-size: 16px;">🩸</span>
+            </div>
+            <div class="cardio-val" id="dispSV">70 <span style="font-size: 14px; color: var(--muted); font-weight: normal;">mL/beat</span></div>
+            <div class="cardio-sub">
+                <span>Cardiac Output: 4.5 L/m</span>
+                <span class="delta-pill delta-normal">Normal Range</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN GRID: CHART & INPUT FORM -->
+    <div class="cardio-split-grid">
+
+        <!-- LEFT: 14-DAY TELEMETRY TREND CHART -->
+        <div class="panel-box">
+            <div class="panel-box-header">
+                <h2><span>📊</span> 14-Day Cardiovascular Telemetry & Baseline Comparison</h2>
+                <span style="font-size: 11px; color: var(--muted); font-family: var(--font-mono);">SYNC: LIVE STREAM</span>
+            </div>
+            <div style="height: 320px; position: relative;">
+                <canvas id="cardioChart"></canvas>
+            </div>
+
+            <!-- CEPHALAD FLUID SHIFT ADVISORY -->
+            <div class="shift-notice-box">
+                <div class="shift-notice-title">
+                    <span>⚠️</span> Microgravity Fluid Shift & Pre-Syncope Countermeasure Advisory
+                </div>
+                <p class="shift-notice-desc">
+                    In zero gravity, cephalad redistribution of ~2 liters of interstitial fluid causes baroreceptor resetting, leading to reduced total plasma volume. 
+                    Astronauts are prescribed 30 minutes of Lower Body Negative Pressure (LBNP) and 45 minutes of Cycle Ergometer (CEVIS) aerobic conditioning daily to protect against orthostatic hypotension during landing.
+                </p>
+            </div>
+        </div>
+
+        <!-- RIGHT: MANUAL MEASUREMENT LOGGER & RECENT READINGS -->
+        <div class="panel-box">
+            <div class="panel-box-header">
+                <h2><span>📝</span> Record Bio-Telemetry Reading</h2>
+                <span style="font-size: 11px; color: var(--accent-cyan); font-weight: 600;">ASTRO-7702</span>
+            </div>
+
+            <form id="cardioForm">
+                <div class="form-row">
+                    <div>
+                        <label class="form-label" for="inputHR">Heart Rate (BPM)</label>
+                        <input type="number" id="inputHR" class="form-control" placeholder="e.g. 66" min="40" max="220" required>
+                    </div>
+                    <div>
+                        <label class="form-label" for="inputHRV">HRV rMSSD (ms)</label>
+                        <input type="number" id="inputHRV" class="form-control" placeholder="e.g. 50" min="10" max="150" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div>
+                        <label class="form-label" for="inputSys">Systolic BP (mmHg)</label>
+                        <input type="number" id="inputSys" class="form-control" placeholder="e.g. 120" min="80" max="220" required>
+                    </div>
+                    <div>
+                        <label class="form-label" for="inputDia">Diastolic BP (mmHg)</label>
+                        <input type="number" id="inputDia" class="form-control" placeholder="e.g. 78" min="40" max="130" required>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 14px;">
+                    <label class="form-label" for="inputExercise">Measurement Context</label>
+                    <select id="inputExercise" class="form-control">
+                        <option value="Resting / Post-Sleep">Resting / Post-Sleep Check-in</option>
+                        <option value="Pre-Exercise Warmup">Pre-Exercise Warmup</option>
+                        <option value="Post-ARED Resistance">Post-ARED Resistance Workout</option>
+                        <option value="Post-T2 Treadmill">Post-T2 Treadmill Aerobic Run</option>
+                        <option value="Post-LBNP Chamber">Post-LBNP Chasm Session</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-submit-vitals">
+                    <span>Log & Synchronize Measurement →</span>
+                </button>
+            </form>
+
+            <div style="margin-top: 24px;">
+                <h3 style="font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--accent-cyan); margin: 0 0 10px 0;">
+                    Recent Cardiovascular Log
+                </h3>
+                <div class="table-responsive">
+                    <table class="cardio-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>HR (BPM)</th>
+                                <th>BP (mmHg)</th>
+                                <th>Context</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cardioLogBody">
+                            <tr>
+                                <td>Sol 42, 06:45 UTC</td>
+                                <td>64</td>
+                                <td>118/76</td>
+                                <td>Resting</td>
+                                <td><span class="status-badge badge-nominal">Nominal</span></td>
+                            </tr>
+                            <tr>
+                                <td>Sol 41, 19:30 UTC</td>
+                                <td>88</td>
+                                <td>126/80</td>
+                                <td>Post-ARED</td>
+                                <td><span class="status-badge badge-nominal">Nominal</span></td>
+                            </tr>
+                            <tr>
+                                <td>Sol 41, 07:15 UTC</td>
+                                <td>65</td>
+                                <td>119/78</td>
+                                <td>Resting</td>
+                                <td><span class="status-badge badge-nominal">Nominal</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    // 14-day data points
+    const labels = ["Sol 29", "Sol 30", "Sol 31", "Sol 32", "Sol 33", "Sol 34", "Sol 35", "Sol 36", "Sol 37", "Sol 38", "Sol 39", "Sol 40", "Sol 41", "Sol 42"];
+    const hrData = [62, 63, 65, 64, 66, 68, 65, 63, 64, 66, 65, 63, 65, 64];
+    const sysData = [116, 118, 120, 118, 122, 124, 119, 117, 118, 121, 119, 118, 119, 118];
+    const diaData = [74, 76, 78, 75, 78, 80, 76, 75, 76, 78, 77, 75, 78, 76];
+
+    const ctx = document.getElementById("cardioChart").getContext("2d");
+    const chart = new Chart(ctx, {
+        type: "line",
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: "Resting Heart Rate (BPM)",
+                    data: hrData,
+                    borderColor: "#f87171",
+                    backgroundColor: "rgba(248, 113, 113, 0.1)",
+                    borderWidth: 2.5,
+                    tension: 0.35,
+                    fill: false,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                },
+                {
+                    label: "Systolic BP (mmHg)",
+                    data: sysData,
+                    borderColor: "#38bdf8",
+                    backgroundColor: "transparent",
+                    borderWidth: 2,
+                    borderDash: [4, 4],
+                    tension: 0.35,
+                    pointRadius: 3
+                },
+                {
+                    label: "Diastolic BP (mmHg)",
+                    data: diaData,
+                    borderColor: "#a855f7",
+                    backgroundColor: "transparent",
+                    borderWidth: 2,
+                    borderDash: [2, 2],
+                    tension: 0.35,
+                    pointRadius: 3
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: { color: "#cbd5e1", font: { family: "Inter", size: 11 } }
+                },
+                tooltip: {
+                    backgroundColor: "rgba(13, 20, 40, 0.95)",
+                    titleColor: "#38bdf8",
+                    borderColor: "rgba(56, 189, 248, 0.3)",
+                    borderWidth: 1
+                }
+            },
+            scales: {
+                x: {
+                    grid: { color: "rgba(120, 180, 255, 0.08)" },
+                    ticks: { color: "#94a3b8", font: { family: "JetBrains Mono", size: 10 } }
+                },
+                y: {
+                    grid: { color: "rgba(120, 180, 255, 0.08)" },
+                    ticks: { color: "#94a3b8", font: { family: "JetBrains Mono", size: 10 } },
+                    min: 50,
+                    max: 140
+                }
+            }
+        }
+    });
+
+    // Form submission
+    const form = document.getElementById("cardioForm");
+    form.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        const hr = parseInt(document.getElementById("inputHR").value);
+        const hrv = parseInt(document.getElementById("inputHRV").value);
+        const sys = parseInt(document.getElementById("inputSys").value);
+        const dia = parseInt(document.getElementById("inputDia").value);
+        const context = document.getElementById("inputExercise").value;
+
+        // Update displays
+        document.getElementById("dispHR").innerHTML = `${hr} <span style="font-size: 14px; color: var(--muted); font-weight: normal;">BPM</span>`;
+        document.getElementById("dispBP").innerHTML = `${sys} / ${dia} <span style="font-size: 14px; color: var(--muted); font-weight: normal;">mmHg</span>`;
+        document.getElementById("dispHRV").innerHTML = `${hrv} <span style="font-size: 14px; color: var(--muted); font-weight: normal;">ms</span>`;
+
+        // Add to log table
+        const tbody = document.getElementById("cardioLogBody");
+        const newRow = document.createElement("tr");
+        const now = "Sol 42, Now";
+        const status = (hr > 90 || sys > 135) ? 
+            `<span class="status-badge badge-elevated">Elevated</span>` : 
+            `<span class="status-badge badge-nominal">Nominal</span>`;
+
+        newRow.innerHTML = `
+            <td>${now}</td>
+            <td>${hr}</td>
+            <td>${sys}/${dia}</td>
+            <td>${context.split(" ")[0]}</td>
+            <td>${status}</td>
+        `;
+        tbody.insertBefore(newRow, tbody.firstChild);
+
+        // Update chart with new data point
+        chart.data.labels.push("Sol 42 (New)");
+        chart.data.datasets[0].data.push(hr);
+        chart.data.datasets[1].data.push(sys);
+        chart.data.datasets[2].data.push(dia);
+        if (chart.data.labels.length > 15) {
+            chart.data.labels.shift();
+            chart.data.datasets[0].data.shift();
+            chart.data.datasets[1].data.shift();
+            chart.data.datasets[2].data.shift();
+        }
+        chart.update();
+
+        // Reset inputs
+        form.reset();
+        alert("✦ Cardiovascular measurement logged and synchronized with mission telemetry!");
+    });
+});
+</script>
+
+</body>
+</html>
